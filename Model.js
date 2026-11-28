@@ -268,7 +268,7 @@ function filled(length) {
   return bytes
 }
 
-// Report 0x04: DPI stages, stage colours and sensor options (sub_413fe0).
+// Report 0x04: DPI stages, stage colors and sensor options (sub_413fe0).
 function report4(p) {
   var b = filled(56)
   b[0] = 0x04; b[1] = 0x38; b[2] = 0x01
@@ -393,7 +393,7 @@ var APPLY_ERRORS = {
   timeout: "The mouse is asleep. Move it and try again.",
   "other-mouse": "Another mouse's receiver is plugged in. Plug in the X3 receiver.",
   rejected: "The mouse rejected the settings.",
-  missing: "Receiver and cable disconnected.",
+  missing: "Neither the receiver nor the cable is connected.",
   "access-denied": "No permission on the mouse interface. Install the udev rule from the README.",
   invalid: "Invalid settings; nothing was sent."
 }
