@@ -206,7 +206,7 @@ Panel {
             }
             Row {
               spacing: Style.space(8)
-              // The colours edit the selected stage: keep them away from "Active stages".
+              // The colors edit the selected stage: keep them away from "Active stages".
               bottomPadding: Style.space(24)
               Repeater {
                 model: Model.COLOR_PRESETS
@@ -276,7 +276,7 @@ Panel {
           // ---------- Buttons ----------
           Section {
             title: "BUTTONS"
-            note: "Some button has to keep the left click."
+            note: "One button must keep the left click."
 
             Repeater {
               model: Model.PHYSICAL_BUTTONS

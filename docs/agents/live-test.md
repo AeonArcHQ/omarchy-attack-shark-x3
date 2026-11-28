@@ -10,7 +10,7 @@ How to try a change on the running bar and the real mouse.
 
 ## The mouse
 
-- The mouse sleeps after `sleepTime` minutes (factory: 1). A sleeping mouse ACKs nothing: `x3-hid apply` ends with `{"ok": false, "error": "timeout"}` and the panel shows "The mouse is asleep. Move it and try again." Ask the owner to move the mouse right before each apply.
+- The mouse sleeps after Sleep Time, set in 0.5-minute steps (factory: 1, 30 s). A sleeping mouse ACKs nothing: `x3-hid apply` ends with `{"ok": false, "error": "timeout"}` and the panel shows "The mouse is asleep. Move it and try again." Ask the owner to move the mouse right before each apply.
 - Only the owner can press the mouse buttons (the DPI button, clicks). Ask, then read the result from the receiver or the saved profile, `~/.local/state/attack-shark-x3/profile.json`.
 - The receiver is `1d57:fa60`; its vendor interface (2) is the `hidraw` node that `x3-hid` opens. Reading it is safe while the plugin runs: every reader gets every input report.
 

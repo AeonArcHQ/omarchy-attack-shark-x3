@@ -22,7 +22,7 @@ MIN_RUN = 30
 # A channel change at least this large marks a pixel as changed between the
 # closed and open captures.
 DIFF_THRESHOLD = 12
-# The panel frame is a line of one colour: horizontal and vertical sides at
+# The panel frame is a line of one color: horizontal and vertical sides at
 # least this long, and between 2 and FRAME_MAX_THICKNESS pixels thick.
 FRAME_MIN_LENGTH = 200
 FRAME_MAX_THICKNESS = 8
@@ -264,9 +264,9 @@ def _color_at(data, width, x, y):
 
 
 def frame_line_runs(before, after, width, height, min_length=FRAME_MIN_LENGTH):
-    """Horizontal runs of one exact colour that are new in `after`.
+    """Horizontal runs of one exact color that are new in `after`.
 
-    Yields (y, x0, x1, colour) for each inclusive run at least min_length long
+    Yields (y, x0, x1, color) for each inclusive run at least min_length long
     whose every pixel changed from `before`.
     """
     stride = width * 3
@@ -305,11 +305,11 @@ def _vertical_length(data, width, height, x, y, color, limit=None):
 def frame_from_lines(before, after, width, height):
     """The panel frame: the largest rectangle drawn by a new uniform line.
 
-    The panel background can be the same colour as whatever is behind it, so
+    The panel background can be the same color as whatever is behind it, so
     the frame line itself is what appears between the closed and open
-    captures. Its colour is read from the line, never assumed. The top side
+    captures. Its color is read from the line, never assumed. The top side
     is a run at least FRAME_MIN_LENGTH long and 2..FRAME_MAX_THICKNESS pixels
-    thick, closed at both ends by vertical lines of the same colour at least
+    thick, closed at both ends by vertical lines of the same color at least
     FRAME_MIN_LENGTH long; they end on the bottom side.
     """
     if len(before) != len(after) or len(before) != width * height * 3:
