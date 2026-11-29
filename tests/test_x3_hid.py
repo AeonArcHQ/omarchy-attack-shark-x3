@@ -220,22 +220,41 @@ class ConfirmX3Test(unittest.TestCase):
         self.assertEqual(opened, ["/dev/hidraw2", "/dev/hidraw4"])
         self.assertEqual(len(selects), 2)
 
-    def test_several_candidates_with_only_other_models_wait_for_the_budget(self):
+    def test_two_candidates_with_one_silent_end_as_timeout_without_writing(self):
         times = iter([0.0, 0.0, 1.0, 2.0])
-        selects = []
 
-        def select_ready(fds, _w, _x, _timeout):
-            selects.append(list(fds))
-            return fds, [], []
+        def select_ready(_fds, _w, _x, _timeout):
+            return [8], [], []
 
         with mock.patch.object(x3_hid.os, "open", side_effect=[7, 8]), \
-             mock.patch.object(x3_hid.os, "read", return_value=bytes.fromhex("033d400125")), \
-             mock.patch.object(x3_hid.os, "close"):
+             mock.patch.object(x3_hid.os, "read", return_value=bytes.fromhex("033d400125")) as read, \
+             mock.patch.object(x3_hid.os, "close"), \
+             mock.patch.object(x3_hid.os, "write") as write, \
+             mock.patch.object(x3_hid.fcntl, "ioctl") as ioctl:
             result = x3_hid.confirm_x3(["/dev/hidraw2", "/dev/hidraw4"], budget=2.0,
                                        select_ready=select_ready, clock=lambda: next(times))
 
+        self.assertEqual(result, (None, "timeout"))
+        self.assertEqual({call.args[0] for call in read.call_args_list}, {8})
+        write.assert_not_called()
+        ioctl.assert_not_called()
+
+    def test_two_candidates_both_reporting_another_model_end_as_other_mouse(self):
+        times = iter([0.0, 0.0, 2.0])
+        reports = {7: bytes.fromhex("033d400125"), 8: bytes.fromhex("0322400150")}
+
+        with mock.patch.object(x3_hid.os, "open", side_effect=[7, 8]), \
+             mock.patch.object(x3_hid.os, "read", side_effect=lambda fd, _length: reports[fd]), \
+             mock.patch.object(x3_hid.os, "close"), \
+             mock.patch.object(x3_hid.os, "write") as write, \
+             mock.patch.object(x3_hid.fcntl, "ioctl") as ioctl:
+            result = x3_hid.confirm_x3(["/dev/hidraw2", "/dev/hidraw4"], budget=2.0,
+                                       select_ready=lambda fds, _w, _x, _t: (fds, [], []),
+                                       clock=lambda: next(times))
+
         self.assertEqual(result, (None, "other-mouse"))
-        self.assertEqual(len(selects), 2)
+        write.assert_not_called()
+        ioctl.assert_not_called()
 
     def test_a_candidate_unplugged_during_the_check_drops_out(self):
         selects = []
