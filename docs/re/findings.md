@@ -49,6 +49,7 @@ Evidence IDs are shortened to their first 8 hex digits (`ev_93eafbb9…`).
 
 - **Observed**: the interface on fa60/fa61 is picked inside hiddriver by HIDP_CAPS, as on the M900 (identical DLL).
 - **Observed (hardware, 2026-11-27)**: the model code in byte 1 of input report 3 is `0x10`. On the M900 it is `0x3d`; the M900 app's model table maps `0x10` to index 0.
+- **Observed (hardware, 2026-11-28)**: the X3 and DELUX M900 receivers both enumerate as `1d57:fa60` ("LXDDZ 2.4G Wireless Device") with the vendor collection on interface 2. The USB id does not tell them apart; the model byte does. With both plugged in, each receiver has its own `hidraw` node and both mice send the ~2 s power heartbeat, so `x3-hid` confirms a `0x10` report on a node before writing to it (#6).
 - **Observed**: `X3.exe` checks the model byte only for events `0x40` (power) and `0x50` (ACK): its codes are `0x4010` and `0x5010`. The other events are matched with model byte `0x00` (codes `0x1000`, `0x2000`, …; `ev_f96006e8…`, `ev_a7d736fa…`). Whether the firmware sends those with model `0x00` or `0x10` is **unknown**. If it sends `0x10`, the app would ignore DPI and polling events from the mouse.
 
 ## Input report 3: events

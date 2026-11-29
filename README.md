@@ -133,6 +133,20 @@ tests/check.sh                        # unittest, qmltestrunner, plugin validate
    1000 Hz, all sensor toggles off, Sleep Time of 30 seconds, Deep Sleep of
    10 minutes, 8 ms debounce and the side buttons as forward and back.
 
+## Releasing
+
+1. Bump `"version"` in `manifest.json` and commit it as `Release <version>`.
+2. Tag that commit with an annotated tag: `git tag -a v<version> -m v<version>`.
+3. Push the commit and the tag, then wait for the `check` workflow to pass.
+4. Publish a GitHub release for the tag with English notes, one line per
+   change a user can see, linking the issue it closes (`(#1)`).
+5. Ask the Omarchy plugin marketplace to verify the release commit: open an
+   issue with its [verify form](https://github.com/omacom/omarchy-plugin-marketplace/issues/new?template=verify-plugin.yml),
+   action "Verify and publish a newer upstream commit", with the full SHA of
+   the `Release <version>` commit. The marketplace verifies one exact commit:
+   until a maintainer approves the new one, and after any later push to
+   `main`, the plugin page shows "Update unverified".
+
 ## License
 
 MIT.
