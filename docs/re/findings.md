@@ -167,6 +167,9 @@ M900 comparison: `0x10` (DPI), `0x20` (polling), `0x40` (power) and `0x50` (ACK)
 - **Observed**: the light controls are hidden in `ms_1_page.xml`, but the combo lists the same 12 modes as the M900 (`lan.xml`): 0 LED Off, 1 Static, 2 Breathing, 3 Neon, 4 Color Breathing, 5 Color Static, 6 Mixed Breathing, 7 Rainbow Wave, 8 Lightning, 9 Static Mixed Color, 10 Marquee, 11 Marquee 2. **Inferred**: the X3 has no user-visible RGB, so report 0x05 matters mainly for sleep and debounce.
 - A separate combo `ms_1_combo_light_ble` reads `+0x950` (`ev_6450b7fb…`). Where `+0x950` is sent is **unknown**.
 - **Observed** (live, 2026-11-27): the value split across bytes 4–5 is Deep Sleep in minutes (1–60, factory 10); byte 9 is Sleep Time in 0.5-minute steps (1–60 → 0.5–30 min, factory 1 = 30 s). X3.exe's "Move Wake" and the BLE light combo are never sent.
+- **Observed** (REA, `sub_40fe00` `ev_5636ccc0…`, `sub_40fc80` `ev_c1bb5b0c…`): X3.exe labels byte 9 (`+0x930`) "Sleep Time:" and shows it as value × 0.5 with `%.1f`; it labels `+0x92c` "Deep Sleep Time:" in whole minutes.
+- **Observed (hardware, 2026-11-29, `tools/listen.py`, mouse left still, Sleep Time 1, Deep Sleep 10)**: sleep has two stages. Awake, the power report `03 10 40 01 07` comes every 2.0 s. About 30 s after the last movement (Sleep Time) it keeps coming, unchanged and still with state `01`, but every 4.0 s. About 10 min after that (Deep Sleep, counted from the light sleep) the receiver goes silent, with no report of state `0` before it. Over the 2.5 minutes of an earlier test the X3 therefore never went silent.
+- **Unknown**: whether the mouse ACKs feature reports in the light stage; an apply ends in `timeout` in the silent stage.
 - `ms_1_check_movemode` (Move Wake) exists in the page but is hidden, and the UI refresh does not touch it. Its profile field and report are **unknown**.
 
 ### Report 0x06: polling rate, 9 bytes
