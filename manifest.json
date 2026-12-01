@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.aeonarc.attack-shark-x3",
   "name": "Attack Shark X3",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Aeon Arc",
   "license": "MIT",
   "description": "Battery, DPI, polling rate, sensor and button settings of the ATTACK SHARK X3 wireless mouse in the Omarchy bar, over its 2.4G receiver or USB cable and without the Windows driver.",
