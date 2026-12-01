@@ -34,9 +34,9 @@ Error codes: missing (no receiver or cable vendor interface), access-denied
 (no permission on the hidraw node), asleep (receiver present, mouse silent
 for SILENCE_SECONDS), timeout (no X3 report during the receiver check, or no
 ACK over the receiver after the retries, for every report; only the priming
-send of `watch` ignores a missing ACK), other-mouse (the only receiver
-candidate answered with another model), rejected (ACK with a non-zero
-status), invalid (bad arguments).
+send of `watch` ignores a missing ACK), other-mouse (a single receiver
+candidate, or every candidate, answered with another model), rejected (ACK
+with a non-zero status), invalid (bad arguments).
 """
 
 from __future__ import annotations
@@ -165,9 +165,10 @@ def confirm_x3(candidates: list, budget: float = ACK_ATTEMPTS * ACK_SECONDS,
     All candidates are opened read-only and watched together. A report 3 with
     model 0x10 confirms its node. When the only candidate reports another
     model the receiver is known to belong to another mouse, so the check ends
-    early with `other-mouse`; with several candidates an asleep X3 may still
-    wake before the budget ends, so the wait continues and only then reports
-    `other-mouse` when every report 3 seen carried another model.
+    early with `other-mouse`. With several candidates an asleep X3 may still
+    wake before the budget ends, so the wait continues; at the end the result
+    is `other-mouse` only when every candidate reported another model, and
+    `timeout` when any candidate stayed silent.
     """
     open_node = open_node or os.open
     select_ready = select_ready or select.select
@@ -179,12 +180,13 @@ def confirm_x3(candidates: list, budget: float = ACK_ATTEMPTS * ACK_SECONDS,
         if not fds:
             return None, "missing"
         deadline = clock() + budget
-        saw_other = False
+        other_paths = set()
         saw_inconclusive = False
         while True:
             left = deadline - clock()
             if left <= 0:
-                return None, "other-mouse" if saw_other and not saw_inconclusive else "timeout"
+                every_other = other_paths == set(candidates) and not saw_inconclusive
+                return None, "other-mouse" if every_other else "timeout"
             ready = select_ready(list(fds), [], [], left)[0]
             for fd in ready:
                 try:
@@ -209,7 +211,7 @@ def confirm_x3(candidates: list, budget: float = ACK_ATTEMPTS * ACK_SECONDS,
                 if model == MODEL_UNSET:
                     saw_inconclusive = True
                 elif model is not None:
-                    saw_other = True
+                    other_paths.add(fds[fd])
                     if len(candidates) == 1:
                         return None, "other-mouse"
     finally:
