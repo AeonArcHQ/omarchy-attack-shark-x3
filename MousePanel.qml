@@ -1,6 +1,5 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
-import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -46,7 +45,7 @@ Panel {
 
   function stageOptions() {
     var options = []
-    for (var i = 0; i < root.p.stages; i++) options.push({ value: i, label: Model.dpiLabel(root.p.dpi[i]) })
+    for (let i = 0; i < root.p.stages; i++) options.push({ value: i, label: Model.dpiLabel(root.p.dpi[i]) })
     return options
   }
 
@@ -62,7 +61,7 @@ Panel {
 
   // Same IPC as the shell's battery widget (power/Panel.qml), plus the mouse
   // settings.
-  ShellIpc {
+  Commons.ShellIpc {
     target: root.ipcTarget
     function open(): void { root.open() }
     function close(): void { root.close() }
@@ -186,13 +185,14 @@ Panel {
               Repeater {
                 model: root.stageOptions()
                 delegate: Button {
+                  id: stageButton
                   required property var modelData
-                  text: modelData.label
-                  selected: modelData.value === root.p.stage
+                  text: stageButton.modelData.label
+                  selected: stageButton.modelData.value === root.p.stage
                   bordered: true
                   foreground: root.fg
                   fontFamily: root.fontFamily
-                  onClicked: x3.set("stage", modelData.value)
+                  onClicked: x3.set("stage", stageButton.modelData.value)
                 }
               }
             }
@@ -211,9 +211,10 @@ Panel {
               Repeater {
                 model: Model.COLOR_PRESETS
                 delegate: Rectangle {
+                  id: swatchCell
                   required property var modelData
-                  readonly property var swatch: modelData
-                  readonly property bool selected: Model.colorHex(swatch) === Model.colorHex(root.p.colors[root.p.stage])
+                  readonly property var swatch: swatchCell.modelData
+                  readonly property bool selected: Model.colorHex(swatchCell.swatch) === Model.colorHex(root.p.colors[root.p.stage])
                   width: Style.space(26)
                   height: width
                   radius: width / 2
@@ -223,7 +224,7 @@ Panel {
                   MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: x3.setStageColor(root.p.stage, parent.swatch)
+                    onClicked: x3.setStageColor(root.p.stage, swatchCell.swatch)
                   }
                 }
               }
@@ -281,6 +282,7 @@ Panel {
             Repeater {
               model: Model.PHYSICAL_BUTTONS
               delegate: Item {
+                id: buttonRow
                 required property var modelData
                 width: parent ? parent.width : 0
                 implicitHeight: buttonMenu.implicitHeight
@@ -289,7 +291,7 @@ Panel {
                   anchors.left: parent.left
                   anchors.verticalCenter: parent.verticalCenter
                   width: parent.width * 0.4
-                  text: modelData.label
+                  text: buttonRow.modelData.label
                   color: root.fg
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.caption
@@ -302,10 +304,10 @@ Panel {
                   width: parent.width * 0.6
                   showLabel: false
                   options: Model.BUTTON_OPTIONS
-                  value: Model.buttonOption(root.p.buttons[modelData.slot])
+                  value: Model.buttonOption(root.p.buttons[buttonRow.modelData.slot])
                   foreground: root.fg
                   fontFamily: root.fontFamily
-                  onChanged: function(v) { x3.setButton(modelData.slot, v) }
+                  onChanged: function(v) { x3.setButton(buttonRow.modelData.slot, v) }
                 }
               }
             }
@@ -378,6 +380,7 @@ Panel {
 
   // A titled block, laid out like the sections of omarchy.monitor.
   component Section: Column {
+    id: section
     property string title: ""
     property string note: ""
     default property alias rows: body.data
@@ -388,11 +391,11 @@ Panel {
     opacity: enabled ? 1 : 0.45
 
     PanelSeparator { width: parent.width; foreground: root.fg }
-    PanelSectionHeader { text: parent.title; foreground: root.fg; fontFamily: root.fontFamily }
+    PanelSectionHeader { text: section.title; foreground: root.fg; fontFamily: root.fontFamily }
     Text {
       width: parent.width
-      visible: parent.note !== ""
-      text: parent.note
+      visible: section.note !== ""
+      text: section.note
       color: root.dim
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption

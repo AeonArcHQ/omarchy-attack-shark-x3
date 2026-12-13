@@ -42,7 +42,7 @@ Item {
 
   function setStageColor(index, color) {
     var values = []
-    for (var i = 0; i < root.profile.colors.length; i++) values.push(root.profile.colors[i].slice())
+    for (let i = 0; i < root.profile.colors.length; i++) values.push(root.profile.colors[i].slice())
     values[index] = [color[0], color[1], color[2]]
     root.set("colors", values)
   }
